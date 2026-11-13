@@ -61,6 +61,21 @@ services:
         condition: service_healthy
         restart: true
 
+  ps5upload:
+    image: ghcr.io/phantomptr/ps5upload-engine-webui:latest
+    container_name: ps5upload
+    restart: unless-stopped
+    # Stream installs require the PS5 to reach the engine at the host's LAN IP.
+    network_mode: host
+    environment:
+      - PS5_ADDR=192.168.8.13
+      - PS5UPLOAD_ALLOW_IP=192.168.8.0/24,172.18.0.14,172.18.0.21
+      - PS5UPLOAD_BROWSE_ROOTS=/pkgs
+    volumes:
+      - ps5upload-data:/data
+      - /mnt/seagate/ps5:/pkgs:ro
+      - /mnt/seagate/ps5/packages:/pkgs/packages:rw
+
   romm-db:
     image: mariadb:latest
     container_name: romm-db
@@ -580,6 +595,7 @@ networks:
     internal: true
 
 volumes:
+  ps5upload-data:
   firecrawl-postgres-data:
   romm_mysql_data:
   romm_redis_data:
