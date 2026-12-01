@@ -10,6 +10,11 @@ services:
       - '81:81'
     env_file:
       - .shared.env
+    networks:
+      default:
+        gw_priority: 1
+      ps5upload-proxy:
+        ipv4_address: 172.30.250.2
     volumes:
       - ./apps/nginx-proxy-manager:/data
       - ./letsencrypt:/etc/letsencrypt
@@ -69,8 +74,9 @@ services:
     network_mode: host
     environment:
       - PS5_ADDR=192.168.8.13
-      - PS5UPLOAD_ALLOW_IP=192.168.8.0/24,172.18.0.14,172.18.0.21
+      - PS5UPLOAD_ALLOW_IP=192.168.8.0/24,172.30.250.2
       - PS5UPLOAD_BROWSE_ROOTS=/pkgs
+      - PS5UPLOAD_ALLOW_HOST=ps5u.dannyroma.ca
     volumes:
       - ps5upload-data:/data
       - /mnt/seagate/ps5:/pkgs:ro
@@ -588,6 +594,12 @@ services:
     restart: unless-stopped
 
 networks:
+  ps5upload-proxy:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.250.0/29
+          gateway: 172.30.250.1
   firecrawl-internal:
     driver: bridge
   hermes-docker-internal:
